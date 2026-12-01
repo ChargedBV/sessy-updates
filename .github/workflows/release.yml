@@ -13,68 +13,103 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v6
+
       # grr, why does checkout code not get latest commit?!?
       - name: angry pull
         run: git pull
+
       - name: Get current date
         id: date
         run: |
           echo "date=$(date +'%Y%m%d%H%M')" >> $GITHUB_OUTPUT
           echo "pretty_date=$(date +'%Y-%m-%d %H:%M')" >> $GITHUB_OUTPUT
+
       - name: Get versions
         id: versions
         run: |
-          echo "dongle_prod=$(head -1 production/dongle_version.txt)" >> $GITHUB_OUTPUT
           echo "ac_board_prod=$(head -1 production/ac_board_version.txt)" >> $GITHUB_OUTPUT
-          echo "p1_meter_prod=$(head -1 production/p1_meter_version.txt)" >> $GITHUB_OUTPUT
           echo "ct_meter_prod=$(head -1 production/ct_meter_version.txt)" >> $GITHUB_OUTPUT
-          echo "dongle_prod_factory=$(head -1 production/dongle_factory_version.txt)" >> $GITHUB_OUTPUT
-          echo "p1_meter_prod_factory=$(head -1 production/p1_meter_factory_version.txt)" >> $GITHUB_OUTPUT
+          echo "dongle_prod=$(head -1 production/dongle_version.txt)" >> $GITHUB_OUTPUT
+          echo "hub_prod=$(head -1 production/hub_version.txt)" >> $GITHUB_OUTPUT
+          echo "p1_meter_prod=$(head -1 production/p1_meter_version.txt)" >> $GITHUB_OUTPUT
+          echo "system_controller_prod=$(head -1 production/system_controller_version.txt)" >> $GITHUB_OUTPUT
+
           echo "ct_meter_prod_factory=$(head -1 production/ct_meter_factory_version.txt)" >> $GITHUB_OUTPUT
-          echo "dongle_staging=$(head -1 staging/dongle_version.txt)" >> $GITHUB_OUTPUT
+          echo "dongle_prod_factory=$(head -1 production/dongle_factory_version.txt)" >> $GITHUB_OUTPUT
+          echo "hub_prod_factory=$(head -1 production/hub_factory_version.txt)" >> $GITHUB_OUTPUT
+          echo "p1_meter_prod_factory=$(head -1 production/p1_meter_factory_version.txt)" >> $GITHUB_OUTPUT
+          echo "system_controller_prod_factory=$(head -1 production/system_controller_factory_version.txt)" >> $GITHUB_OUTPUT
+
           echo "ac_board_staging=$(head -1 staging/ac_board_version.txt)" >> $GITHUB_OUTPUT
-          echo "p1_meter_staging=$(head -1 staging/p1_meter_version.txt)" >> $GITHUB_OUTPUT
           echo "ct_meter_staging=$(head -1 staging/ct_meter_version.txt)" >> $GITHUB_OUTPUT
-          echo "dongle_staging_factory=$(head -1 staging/dongle_factory_version.txt)" >> $GITHUB_OUTPUT
-          echo "p1_meter_staging_factory=$(head -1 staging/p1_meter_factory_version.txt)" >> $GITHUB_OUTPUT
+          echo "dongle_staging=$(head -1 staging/dongle_version.txt)" >> $GITHUB_OUTPUT
+          echo "hub_staging=$(head -1 staging/hub_version.txt)" >> $GITHUB_OUTPUT
+          echo "p1_meter_staging=$(head -1 staging/p1_meter_version.txt)" >> $GITHUB_OUTPUT
+          echo "system_controller_staging=$(head -1 staging/system_controller_version.txt)" >> $GITHUB_OUTPUT
+
           echo "ct_meter_staging_factory=$(head -1 staging/ct_meter_factory_version.txt)" >> $GITHUB_OUTPUT
+          echo "dongle_staging_factory=$(head -1 staging/dongle_factory_version.txt)" >> $GITHUB_OUTPUT
+          echo "hub_staging_factory=$(head -1 staging/hub_factory_version.txt)" >> $GITHUB_OUTPUT
+          echo "p1_meter_staging_factory=$(head -1 staging/p1_meter_factory_version.txt)" >> $GITHUB_OUTPUT
+          echo "system_controller_meter_staging_factory=$(head -1 staging/system_controller_meter_factory_version.txt)" >> $GITHUB_OUTPUT
+
       - name: Publish new release
         run: |
           mkdir -p tmp
           cp production/*.bin tmp
-          cp staging/dongle_firmware.bin tmp/dongle_staging.bin
           cp staging/ac_board_firmware.bin tmp/ac_board_staging.bin
-          cp staging/p1_meter_firmware.bin tmp/p1_meter_staging.bin
           cp staging/ct_meter_firmware.bin tmp/ct_meter_staging.bin
-          cp staging/dongle_factory.bin tmp/dongle_staging_factory.bin
-          cp staging/p1_meter_factory.bin tmp/p1_meter_staging_factory.bin
+          cp staging/dongle_firmware.bin tmp/dongle_staging.bin
+          cp staging/hub_firmware.bin tmp/hub_staging.bin
+          cp staging/p1_meter_firmware.bin tmp/p1_meter_staging.bin
+          cp staging/system_controller_firmware.bin tmp/system_controller_staging.bin
+
           cp staging/ct_meter_factory.bin tmp/ct_meter_staging_factory.bin
+          cp staging/dongle_factory.bin tmp/dongle_staging_factory.bin
+          cp staging/hub_factory.bin tmp/hub_staging_factory.bin
+          cp staging/p1_meter_factory.bin tmp/p1_meter_staging_factory.bin
+          cp staging/system_controller_factory.bin tmp/system_controller_staging_factory.bin
+
 
           RN="This release contains the following files:<br/>"
           RN="$RN <br/>"
-          RN="$RN dongle_firmware.bin -> latest production firmware @v${{ steps.versions.outputs.dongle_prod }}<br/>"
+
           RN="$RN ac_board_firmware.bin -> latest production firmware @v${{ steps.versions.outputs.ac_board_prod }}<br/>"
-          RN="$RN p1_meter_firmware.bin -> latest production firmware @v${{ steps.versions.outputs.p1_meter_prod }}<br/>"
           RN="$RN ct_meter_firmware.bin -> latest production firmware @v${{ steps.versions.outputs.ct_meter_prod }}<br/>"
-          RN="$RN dongle_factory.bin -> latest production firmware @v${{ steps.versions.outputs.dongle_prod_factory }}<br/>"
-          RN="$RN p1_meter_factory.bin -> latest production firmware @v${{ steps.versions.outputs.p1_meter_prod_factory }}<br/>"
+          RN="$RN dongle_firmware.bin -> latest production firmware @v${{ steps.versions.outputs.dongle_prod }}<br/>"
+          RN="$RN hub_firmware.bin -> latest production firmware @v${{ steps.versions.outputs.hub_prod }}<br/>"
+          RN="$RN p1_meter_firmware.bin -> latest production firmware @v${{ steps.versions.outputs.p1_meter_prod }}<br/>"
+          RN="$RN system_controller_firmware.bin -> latest production firmware @v${{ steps.versions.outputs.system_controller_prod }}<br/>"
+
           RN="$RN ct_meter_factory.bin -> latest production firmware @v${{ steps.versions.outputs.ct_meter_prod_factory }}<br/>"
+          RN="$RN dongle_factory.bin -> latest production firmware @v${{ steps.versions.outputs.dongle_prod_factory }}<br/>"
+          RN="$RN hub_factory.bin -> latest production firmware @v${{ steps.versions.outputs.hub_prod_factory }}<br/>"
+          RN="$RN p1_meter_factory.bin -> latest production firmware @v${{ steps.versions.outputs.p1_meter_prod_factory }}<br/>"
+          RN="$RN system_controller_factory.bin -> latest production firmware @v${{ steps.versions.outputs.system_controller_prod_factory }}<br/>"
+
           RN="$RN <br/>"
-          RN="$RN dongle_staging.bin -> latest pre-release firmware @v${{ steps.versions.outputs.dongle_staging }}<br/>"
+
           RN="$RN ac_board_staging.bin -> latest pre-release firmware @v${{ steps.versions.outputs.ac_board_staging }}<br/>"
-          RN="$RN p1_meter_staging.bin -> latest pre-release firmware @v${{ steps.versions.outputs.p1_meter_staging }}<br/>"
           RN="$RN ct_meter_staging.bin -> latest pre-release firmware @v${{ steps.versions.outputs.ct_meter_staging }}<br/>"
-          RN="$RN dongle_staging_factory.bin -> latest pre-release firmware @v${{ steps.versions.outputs.dongle_staging_factory }}<br/>"
-          RN="$RN p1_meter_staging_factory.bin -> latest pre-release firmware @v${{ steps.versions.outputs.p1_meter_staging_factory }}<br/>"
+          RN="$RN dongle_staging.bin -> latest pre-release firmware @v${{ steps.versions.outputs.dongle_staging }}<br/>"
+          RN="$RN hub_staging.bin -> latest pre-release firmware @v${{ steps.versions.outputs.hub_staging }}<br/>"
+          RN="$RN p1_meter_staging.bin -> latest pre-release firmware @v${{ steps.versions.outputs.p1_meter_staging }}<br/>"
+          RN="$RN system_controller_staging.bin -> latest pre-release firmware @v${{ steps.versions.outputs.system_controller_staging }}<br/>"
+
           RN="$RN ct_meter_staging_factory.bin -> latest pre-release firmware @v${{ steps.versions.outputs.ct_meter_staging_factory }}<br/>"
+          RN="$RN dongle_staging_factory.bin -> latest pre-release firmware @v${{ steps.versions.outputs.dongle_staging_factory }}<br/>"
+          RN="$RN hub_staging_factory.bin -> latest pre-release firmware @v${{ steps.versions.outputs.hub_staging_factory }}<br/>"
+          RN="$RN p1_meter_staging_factory.bin -> latest pre-release firmware @v${{ steps.versions.outputs.p1_meter_staging_factory }}<br/>"
+          RN="$RN system_controller_staging_factory.bin -> latest pre-release firmware @v${{ steps.versions.outputs.system_controller_staging_factory }}<br/>"
+
 
           cd tmp
           gh release create ${{ steps.date.outputs.date }} \
           -t "Release ${{ steps.date.outputs.pretty_date }}" \
           -n  "$RN" \
-          dongle_firmware.bin ac_board_firmware.bin p1_meter_firmware.bin ct_meter_firmware.bin \
-          dongle_factory.bin p1_meter_factory.bin ct_meter_factory.bin \
-          dongle_staging.bin ac_board_staging.bin p1_meter_staging.bin ct_meter_staging.bin \
-          dongle_staging_factory.bin p1_meter_staging_factory.bin ct_meter_staging_factory.bin
+          ac_board_firmware.bin ct_meter_firmware.bin dongle_firmware.bin hub_firmware.bin p1_meter_firmware.bin system_controller_firmware.bin \
+          ct_meter_factory.bin dongle_factory.bin hub_factory.bin p1_meter_factory.bin system_controller_factory.bin \
+          ac_board_staging.bin ct_meter_staging.bin dongle_staging.bin hub_staging.bin p1_meter_staging.bin system_controller_staging.bin \
+          ct_meter_staging_factory.bin dongle_staging_factory.bin hub_staging_factory.bin p1_meter_staging_factory.bin system_controller_staging_factory.bin
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
